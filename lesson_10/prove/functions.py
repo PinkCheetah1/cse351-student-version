@@ -65,6 +65,54 @@ def depth_fs_pedigree(family_id, tree):
     # TODO - implement Depth first retrieval
     # TODO - Printing out people and families that are retrieved from the server will help debugging
 
+    # 1. Get family ID data
+    # 2. Create Family and add to tree if doesn't exist
+    # 3. For each child, add child if doesn't exist
+    # 4. For each parent: 
+    #   a. Check if the parent exists. 
+    #   b. Add parent to tree if don't exist
+    #   c. Run parent's family recursively using this function 
+    #   d. NOTE: Do we need to run family ID if parent is already in tree? No? I don't think so?
+    # 5. Only return once all child functions/threads have returned/joined
+    # 6. TODO: Handle server being busy (?)
+
+    # Get family data
+    data = get_data_from_server(f'{TOP_API_URL}/family/{family_id}')
+    # TODO: Distinguish between server response error and end of family tree
+    if not isinstance(data, dict):
+        return
+    husband_id = data.get('husband_id', None)
+    wife_id = data.get('wife_id', None)
+    children_id_list = data.get('children', [])
+
+    family = Family(data)
+    # TODO check if family exists
+    tree.add_family(family)
+    # Add each child to family tree, if they don't exist
+    for child_id in children_id_list:
+        # TODO Check to see if child person exists
+        # Create Person with person data
+        child_data = get_data_from_server(f'{TOP_API_URL}/person/{child_id}')
+        child_person = Person(child_data)
+        tree.add_person(child_person)
+
+    # TODO Check if husband and wife persons exist in tree
+    # Add each spouse to tree and run recursively to find their parents
+    for spouse_id in [husband_id, wife_id]:
+        if spouse_id is not None:
+            spouse_data = get_data_from_server(f'{TOP_API_URL}/person/{spouse_id}')
+            spouse_person = Person(spouse_data)
+            tree.add_person(spouse_person)
+
+            parent_family_id = spouse_data['parent_id']
+            depth_fs_pedigree(parent_family_id, tree)
+
+
+
+
+
+    
+
     pass
 
 # -----------------------------------------------------------------------------

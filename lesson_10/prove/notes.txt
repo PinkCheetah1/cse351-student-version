@@ -5,3 +5,12 @@ very confused
 
 In one of them, you create threads to branch down. DFS? 
 In the other, you are just using recursion? 
+
+
+Steps (DFS):
+1. Get person and family based on ID
+2. Add person and family(?) to tree
+3. Search each person to see if they have family/spouse/children? 
+4. Call dfs recursively to get next family/person for each family
+5. Only return once the called recursive threads/functions have finished/joined
+6. Always pass tree and trust that the tree will do the hard work ??? 
