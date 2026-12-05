@@ -54,7 +54,7 @@ def main():
 
     # load runs.txt
     # part number, number of generations
-    with open('runs.txt') as runs:
+    with open('C:\\Users\\Hanna\\Dropbox\\My PC (DESKTOP-AFF1KEA)\\Documents\\GitHub\\cse351-student-version\\lesson_10\\prove\\runs.txt') as runs:
         for line in runs:
             parts = line.split(',')
             part_to_run = int(parts[0])

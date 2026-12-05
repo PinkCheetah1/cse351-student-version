@@ -57,6 +57,7 @@ Extra (Optional) 10% Bonus to speed up part 3
 
 """
 from common import *
+import threading
 import queue
 
 # -----------------------------------------------------------------------------
@@ -74,46 +75,46 @@ def depth_fs_pedigree(family_id, tree):
     #   c. Run parent's family recursively using this function 
     #   d. NOTE: Do we need to run family ID if parent is already in tree? No? I don't think so?
     # 5. Only return once all child functions/threads have returned/joined
-    # 6. TODO: Handle server being busy (?)
+
 
     # Get family data
     data = get_data_from_server(f'{TOP_API_URL}/family/{family_id}')
     # TODO: Distinguish between server response error and end of family tree
+    # DEBUG
+    print(data)
     if not isinstance(data, dict):
         return
     husband_id = data.get('husband_id', None)
     wife_id = data.get('wife_id', None)
     children_id_list = data.get('children', [])
 
+    # Add family
     family = Family(data)
-    # TODO check if family exists
     tree.add_family(family)
-    # Add each child to family tree, if they don't exist
-    for child_id in children_id_list:
-        # TODO Check to see if child person exists
-        # Create Person with person data
-        child_data = get_data_from_server(f'{TOP_API_URL}/person/{child_id}')
-        child_person = Person(child_data)
-        tree.add_person(child_person)
 
-    # TODO Check if husband and wife persons exist in tree
-    # Add each spouse to tree and run recursively to find their parents
+    # Add children
+    for child_id in children_id_list:
+        add_person_to_tree(child_id, tree)
+
+    # Add spouse, traverse parents' lines (Threads, Recursion)
+    parent_threads = []
     for spouse_id in [husband_id, wife_id]:
         if spouse_id is not None:
-            spouse_data = get_data_from_server(f'{TOP_API_URL}/person/{spouse_id}')
-            spouse_person = Person(spouse_data)
-            tree.add_person(spouse_person)
+            # the add_person_to_tree returns data to prevent double calling for parent_id
+            spouse_data = add_person_to_tree(spouse_id, tree)
 
-            parent_family_id = spouse_data['parent_id']
-            depth_fs_pedigree(parent_family_id, tree)
+            if spouse_data is not None:
+                spouse_family_id = spouse_data['parent_id']
+                new_thread = threading.Thread(target=depth_fs_pedigree, args=(spouse_family_id, tree))
+                parent_threads.append(new_thread)
+
+    # Run threads
+    for thread in parent_threads:
+        thread.start()
+    for thread in parent_threads:
+        thread.join()
 
 
-
-
-
-    
-
-    pass
 
 # -----------------------------------------------------------------------------
 def breadth_fs_pedigree(family_id, tree):
@@ -131,3 +132,16 @@ def breadth_fs_pedigree_limit5(family_id, tree):
     # TODO - Printing out people and families that are retrieved from the server will help debugging
 
     pass
+
+# -----------------------------------------------------------------------------
+# Helper Functions for me <3
+
+def add_person_to_tree(person_id, tree):
+    if not tree.does_person_exist(person_id):
+        # DEBUG 
+        print(f'Adding {person_id} to tree')
+        person_data = get_data_from_server(f'{TOP_API_URL}/person/{person_id}')
+        person_object = Person(person_data)
+        tree.add_person(person_object)
+        return person_data
+    

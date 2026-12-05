@@ -13,4 +13,55 @@ Steps (DFS):
 3. Search each person to see if they have family/spouse/children? 
 4. Call dfs recursively to get next family/person for each family
 5. Only return once the called recursive threads/functions have finished/joined
-6. Always pass tree and trust that the tree will do the hard work ??? 
+6. Always pass tree and trust that the tree will do the hard work ??? \
+
+
+Run 1: NO THREADS:
+14:16:29| Number of people                    : 218
+14:16:29| Number of families                  : 31
+14:16:29| Max generations                     : 5
+14:16:29| People connected to starting family : 218
+14:16:29| 
+14:16:29| total_time                    : 87.07696
+14:16:29| Generations                   : 5
+14:16:29| People % Families / second    : 2.85954
+14:16:29| 
+14:16:29| STATS        Retrieved | Server details
+14:16:29| People  :          218 |            218
+14:16:29| Families:           31 |             31
+14:16:29| API Calls            : 345
+14:16:29| Max number of threads: 1
+
+Run 2: NO THREADS
+14:19:48| Number of people                    : 212
+14:19:48| Number of families                  : 31
+14:19:48| Max generations                     : 5
+14:19:48| People connected to starting family : 212
+14:19:48| 
+14:19:48| total_time                    : 86.28045
+14:19:48| Generations                   : 5
+14:19:48| People % Families / second    : 2.81640
+14:19:48| 
+14:19:48| STATS        Retrieved | Server details
+14:19:48| People  :          212 |            212
+14:19:48| Families:           31 |             31
+14:19:48| API Calls            : 339
+14:19:48| Max number of threads: 1
+
+Run 3: NO THREADS
+14:24:12| Number of people                    : 222
+14:24:12| Number of families                  : 31
+14:24:12| Max generations                     : 5
+14:24:12| People connected to starting family : 222
+14:24:12| 
+14:24:12| total_time                    : 89.85420
+14:24:12| Generations                   : 5
+14:24:12| People % Families / second    : 2.81567
+14:24:12| 
+14:24:12| STATS        Retrieved | Server details
+14:24:12| People  :          222 |            222
+14:24:12| Families:           31 |             31
+14:24:12| API Calls            : 349
+14:24:12| Max number of threads: 1
+
+CONCLUSION: Must double check what error the server is sending because num of people retrieved seems random?
