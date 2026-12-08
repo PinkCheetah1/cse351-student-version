@@ -1,7 +1,7 @@
 """
 Course: CSE 351, week 10
 File: functions.py
-Author: <your name>
+Author: Hannah Crenshaw
 
 Instructions:
 
@@ -43,17 +43,29 @@ You will lose 10% if you don't detail your part 1 and part 2 code below
 
 Describe how to speed up part 1
 
-<Add your comments here>
+Right now, each thread has to wait for processing to take place before the next
+layer of threads can start. I would impliment a queue instead of recursion
+to allow the next threads to start faster instead of the threads doubling
+at each level. 
 
 
 Describe how to speed up part 2
 
-<Add your comments here>
+MORE THREADS (:<
+Split into threaded functions that request data and threaded functions that process
+data. Currently, a single thread has to wait multiple times to continue and in order to
+add the next families to the queue. A producer-consumer pattern would allow for a more
+fair split in work and let lots of threads just wait while a few threads put things
+in the tree.
 
 
 Extra (Optional) 10% Bonus to speed up part 3
 
-<Add your comments here>
+I would seperate some of the tasks into different functions and have multiple
+queues between them. Hopefully, this would allow some processes to continue
+taking place while a thread is waiting for a response. For example, a thread
+could work on requesting more data or putting data in a tree while the server
+is waiting to respond. Right now, it's still quite syncronous. 
 
 """
 from common import *
@@ -79,9 +91,7 @@ def depth_fs_pedigree(family_id, tree):
 
     # Get family data
     data = get_data_from_server(f'{TOP_API_URL}/family/{family_id}')
-    # TODO: Distinguish between server response error and end of family tree
-    # DEBUG
-    print(data)
+
     if not isinstance(data, dict):
         return
     husband_id = data.get('husband_id', None)
@@ -122,7 +132,37 @@ def breadth_fs_pedigree(family_id, tree):
     # TODO - implement breadth first retrieval
     # TODO - Printing out people and families that are retrieved from the server will help debugging
 
-    pass
+    NUM_THREADS = 20
+    # IDEAS:
+    # How do I add and call from a queue? 
+    # Maybe use a helper function? 
+    # 1. Grab family information
+    # 2. Process family information
+    # 3. Add two parent ID's to queue. 
+    # 4. Run again with next item in queue
+
+    # What I need: Threads, processor function, que
+
+    family_que = queue.Queue()
+    family_que.put(family_id)
+
+    threads = []
+    for i in range(NUM_THREADS):
+        threads.append(threading.Thread(target=process_bfs, args=(family_que, tree)))
+    for thread in threads:
+        thread.start()
+
+    family_que.join() # Only proceeds when all tasks are done :D
+
+    for i in range(NUM_THREADS):
+        family_que.put("All Done!")
+
+    for thread in threads:
+        thread.join()
+
+    
+
+
 
 # -----------------------------------------------------------------------------
 def breadth_fs_pedigree_limit5(family_id, tree):
@@ -131,17 +171,79 @@ def breadth_fs_pedigree_limit5(family_id, tree):
     #      - Limit number of concurrent connections to the FS server to 5
     # TODO - Printing out people and families that are retrieved from the server will help debugging
 
-    pass
+    NUM_THREADS = 5
+
+    # What I need: Threads, processor function, que
+
+    family_que = queue.Queue()
+    family_que.put(family_id)
+
+    threads = []
+    for i in range(NUM_THREADS):
+        threads.append(threading.Thread(target=process_bfs, args=(family_que, tree)))
+    for thread in threads:
+        thread.start()
+
+    family_que.join() 
+
+    for i in range(NUM_THREADS):
+        family_que.put("All Done!")
+
+    for thread in threads:
+        thread.join()
 
 # -----------------------------------------------------------------------------
 # Helper Functions for me <3
 
 def add_person_to_tree(person_id, tree):
     if not tree.does_person_exist(person_id):
-        # DEBUG 
-        print(f'Adding {person_id} to tree')
         person_data = get_data_from_server(f'{TOP_API_URL}/person/{person_id}')
         person_object = Person(person_data)
         tree.add_person(person_object)
         return person_data
-    
+
+def add_person_data(person_data, tree):
+    # This function takes person data instead of id to reduce server calls 
+    if not tree.does_person_exist(person_data['id']):
+        # DEBUG
+        person_object = Person(person_data)
+        tree.add_person(person_object)
+        return person_data
+
+
+def process_bfs(family_que, tree):
+    # Grab family information from family_que
+    # Add next families to queue
+    # Process family details and add to family
+
+    while True: # because this is a threaded function
+        family_id = family_que.get()
+        if family_id == "All Done!":
+            return
+        else:
+            family_data = get_data_from_server(f'{TOP_API_URL}/family/{family_id}')
+            if not isinstance(family_data, dict):
+                family_que.task_done()
+                continue
+
+            # Queue next family immediately for speed :D
+            if family_data.get('wife_id', None) is not None:
+                wife_data = get_data_from_server(f'{TOP_API_URL}/person/{family_data['wife_id']}')
+                family_que.put(wife_data['parent_id'])
+            if family_data.get('husband_id', None) is not None:
+                husband_data = get_data_from_server(f'{TOP_API_URL}/person/{family_data['husband_id']}')
+                family_que.put(husband_data['parent_id'])
+
+            # Add family and people to tree
+            add_person_data(wife_data, tree)
+            add_person_data(husband_data, tree)
+
+            for child_id in family_data.get('children', []):
+                child_data = get_data_from_server(f'{TOP_API_URL}/person/{child_id}')
+                add_person_data(child_data, tree)
+
+            tree.add_family(Family(family_data))
+
+            # Say that we are done with this node
+            family_que.task_done()
+
