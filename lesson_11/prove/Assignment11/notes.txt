@@ -1,0 +1,20 @@
+﻿Plan:
+
+// 1. Create threads
+        // 2. change IsPrime to take an object?
+        // 3. Start and stop all thread
+        // 4. Increment prime count with Interlocked.Increment(ref variable)
+        // 5. How create variable that can be changed by all threads?
+        // 6. Queue???
+        
+Changes to function:
+- Take an object
+- Cast the object? Queue object?
+- use interlock to increment counters (passed automatically???)
+
+
+Changes to main:
+- Create threads
+- Create queue
+- Load queue?
+- Pass queue to threads???
