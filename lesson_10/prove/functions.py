@@ -43,7 +43,9 @@ You will lose 10% if you don't detail your part 1 and part 2 code below
 
 Describe how to speed up part 1
 
-<Add your comments here>
+I could speed up part 1 by adding items to a queue and having a pool of threads process
+them instead of having each function create, run and join threads in specific sections. 
+Right now, some parts of the code are still waiting on each other. 
 
 
 Describe how to speed up part 2
