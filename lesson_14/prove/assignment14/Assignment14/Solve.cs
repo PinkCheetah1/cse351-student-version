@@ -137,6 +137,13 @@ public static class Solve
         // 3. Somehow close once queue is empty? Signal workers somehow?
         // 4. Wait for workers to return
         // 5. Return
+        
+        if (famid == 0) return true; // return immediately if invalid family ID (0)
+        Family? familyObj = await FetchFamilyAsync(famid);
+        List<Task> treeAddTasks = new List<Task>();
+        
+        if (familyObj == null) return true; // If null, return immediately
+        
         return true;
     }
 }
